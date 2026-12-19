@@ -7,7 +7,7 @@ ex = {
 "ds-header": "type: custom:ds-header\ntitle: Safehouse\nsubtitle: Knot 01\nweather: weather.home\nlock: lock.front_door\nalarm: alarm_control_panel.home\nlockdown: input_boolean.lockdown",
 "ds-timefall": "type: custom:ds-timefall\nweather: weather.home\nhours: 6",
 "ds-security": "type: custom:ds-security\nlock: lock.front_door\nalarm: alarm_control_panel.home\nlockdown: input_boolean.lockdown\nalarm_modes: [home, away, night]\nalarm_buttons:            # your own buttons on the alarm sheet\n  - name: Panic\n    icon: mdi:alarm-light\n    style: warn\n    hold: true\n    action: { action: perform-action, perform_action: script.panic }",
-"ds-camera": "type: custom:ds-camera\nentity: camera.front_door\nname: Front door\nmode: snapshot   # or stream\ninterval: 2",
+"ds-camera": "type: custom:ds-camera\nentity: camera.front_door\nname: Front door\nmode: live       # live (smooth video), snapshot, or mjpeg\ninterval: 2",
 "ds-climate": "type: custom:ds-climate\nentity: climate.office\nwindows:\n  - entity: binary_sensor.office_window\n    name: Window",
 "ds-lights": "type: custom:ds-lights\nall_off: true\ndimmers:\n  - entity: light.ceiling\n    name: Ceiling\nbuttons:\n  - entity: light.desk\n    name: Desk\n  - entity: scene.movie\n    name: Movie\n    icon: mdi:movie-open\n    tap_action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.movie } }",
 "ds-curtains": "type: custom:ds-curtains\ncurtains:\n  - entity: cover.kitchen\n    name: Kitchen\n  - entity: cover.patio_door\n    name: Door\n    type: door        # twice as tall as a window\npresets:\n  - entity: scene.curtains_half\n    name: 50%",

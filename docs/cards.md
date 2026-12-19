@@ -104,7 +104,7 @@ Camera feed with scan overlay. Snapshot or live; tap for the full view.
 |---|---|---|
 | `entity` | entity (camera) | Entity **(required)** |
 | `name` | text | Name on the feed |
-| `mode` | select: snapshot / stream | Mode Default: `snapshot`. |
+| `mode` | select: live / snapshot / mjpeg | Mode Default: `live`. |
 | `interval` | number | Snapshot every Default: `4`. |
 | `number` | number | Scan number Default: `1`. |
 | `weather` | entity (weather) | Show temperature from |
@@ -113,7 +113,7 @@ Camera feed with scan overlay. Snapshot or live; tap for the full view.
 type: custom:ds-camera
 entity: camera.front_door
 name: Front door
-mode: snapshot   # or stream
+mode: live       # live (smooth video), snapshot, or mjpeg
 interval: 2
 ```
 
