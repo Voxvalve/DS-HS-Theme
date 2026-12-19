@@ -8,6 +8,8 @@ on:
 
 jobs:
   hacs:
+    # The HACS validator can only check public repositories.
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     steps:
       - uses: hacs/action@main
