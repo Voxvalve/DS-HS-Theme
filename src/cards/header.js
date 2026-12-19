@@ -1,5 +1,5 @@
 import { DsCard, defineCard, LINGO_FIELD, labeler } from "../core/base.js";
-import { esc, pad, bad, num, WX_ICONS, nextWet } from "../core/util.js";
+import { esc, pad, bad, num, WX_ICONS, nextWet, subscribeForecast } from "../core/util.js";
 
 // Title bar: name // knot, network status, clock, weather with Timefall warning.
 class DsHeader extends DsCard {
@@ -124,10 +124,8 @@ class DsHeader extends DsCard {
     this._clock();
     this.every(function () { self._clock(); }, 1000);
     if (c.weather && this._hass.connection && this._hass.connection.subscribeMessage) {
-      this._unsub = this._hass.connection
-        .subscribeMessage(function (ev) { self._fc = ev.forecast || []; self.update(); },
-          { type: "weather/subscribe_forecast", forecast_type: "hourly", entity_id: c.weather })
-        .catch(function () { self._unsub = null; });
+      var sub = subscribeForecast(this._hass, c.weather, "hourly", function (fc) { self._fc = fc; self.update(); });
+      this._unsub = sub ? sub.catch(function () { self._unsub = null; }) : null;
     }
   }
   stop() {

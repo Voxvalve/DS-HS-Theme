@@ -5,6 +5,7 @@ const reg = {};
 class HTMLElement { attachShadow() { return {}; } }
 const ctx = {
   HTMLElement, console: { log() {}, info() {}, warn() {}, error() {} }, setTimeout, clearTimeout, setInterval, clearInterval,
+  addEventListener() {}, requestAnimationFrame(f) { return 0; },
   customElements: { define: (n, c) => (reg[n] = c), get: (n) => reg[n] },
   document: { head: { appendChild() {} }, createElement: () => ({ setAttribute() {}, appendChild() {} }), getElementById: () => null, addEventListener() {} },
 };

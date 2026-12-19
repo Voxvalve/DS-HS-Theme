@@ -1,8 +1,8 @@
 # Card reference
 
-Every card can be set up in the visual editor. This page lists the same options for YAML users.
+Every card can be set up in the visual editor. This page lists the same options for YAML users. Menus (the button sheets) have their own guide: [menus.md](menus.md).
 
-Options marked **required** must be set. List options take one entry per line (`- entity: …`). Fields marked `*` inside a list are required.
+Options marked **required** must be set. List options take one entry per line (`- entity: …`).
 
 ## Shared “Look” options
 
@@ -74,6 +74,10 @@ Lock, alarm and lockdown tiles with themed control sheets and an optional guest-
 | `lockdown` | entity (input_boolean/switch) | Lockdown switch |
 | `lockdown_name` | text | Lockdown name |
 | `alarm_modes` | select: home / away / night / vacation / custom | Alarm modes to offer (none ticked = Home, Away, Night, Vacation) Default: `["home", "away", "night", "vacation"]`. |
+| `lock_buttons` | list | Extra buttons in the entrance menu See [menus.md](menus.md). |
+| `alarm_buttons` | list | Extra buttons in the alarm menu (get the typed code) See [menus.md](menus.md). |
+| `tiles` | list | Extra tiles next to Entrance / Alarm / Lockdown See [menus.md](menus.md). |
+| `hide_standard` | select: lock / alarm | Hide built-in buttons (use only your own) |
 | `charger_plate` | entity (input_text/sensor) | Last seen plate |
 | `charger_authorized` | entity (binary_sensor/input_boolean) | Plate authorized sensor |
 | `charger_authorize` | entity (script) | Authorize script |
@@ -84,6 +88,12 @@ lock: lock.front_door
 alarm: alarm_control_panel.home
 lockdown: input_boolean.lockdown
 alarm_modes: [home, away, night]
+alarm_buttons:            # your own buttons on the alarm sheet
+  - name: Panic
+    icon: mdi:alarm-light
+    style: warn
+    hold: true
+    action: { action: perform-action, perform_action: script.panic }
 ```
 
 ## `ds-camera` — Camera
@@ -135,7 +145,7 @@ Drag-to-dim bars and a grid of light / scene / script buttons, with All off.
 | Option | Type | Description |
 |---|---|---|
 | `dimmers` | list | Dimmer bars (drag to dim)<br>Fields: `entity*` Light; `name` Name |
-| `buttons` | list | Buttons (tap toggles, hold for details)<br>Fields: `entity*` Entity; `name` Name; `icon` Icon; `tap_service` Run this action instead of toggling (e.g. script.welcome) |
+| `buttons` | list | Buttons (tap toggles, hold for details) See [menus.md](menus.md). |
 | `columns` | number | Button columns Default: `3`. |
 | `all_off` | boolean | Show All off Default: `true`. |
 
@@ -151,6 +161,7 @@ buttons:
   - entity: scene.movie
     name: Movie
     icon: mdi:movie-open
+    tap_action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.movie } }
 ```
 
 ## `ds-curtains` — Curtains
@@ -247,7 +258,7 @@ Rooms along a strand with temperature, heating target, buttons and curtain prese
 
 | Option | Type | Description |
 |---|---|---|
-| `rooms` | list | Rooms<br>Fields: `name*` Room name; `image` Background image URL (optional); `temperature` Temperature sensor; `humidity` Humidity sensor; `climate` Thermostat; `controls` Buttons (entity, name, icon, tap_service); `presets` Curtain presets (entity, name) |
+| `rooms` | list | Rooms<br>Fields: `name*` Room name; `image` Background image URL (optional); `temperature` Temperature sensor; `humidity` Humidity sensor; `climate` Thermostat; `controls` Buttons; `presets` Curtain presets (scenes/scripts) |
 
 ```yaml
 type: custom:ds-knots
@@ -269,16 +280,59 @@ A single DS-styled button for any entity, scene or script (optional confirm).
 
 | Option | Type | Description |
 |---|---|---|
-| `entity` | entity | Entity **(required)** |
+| `entity` | entity | Entity |
 | `name` | text | Name |
 | `icon` | icon | Icon |
-| `tap_service` | text | Run this action on tap instead (e.g. script.welcome) |
-| `confirm` | text | Ask before running (question text) |
+| `buttons` | list | Menu buttons (if set, tapping opens this menu) See [menus.md](menus.md). |
+| `keypad` | select: off / optional / required | Menu keypad |
+| `columns` | number | Menu button columns |
+| `label` | text | Menu caption |
+| `tap_action` | action | Tap action (when there are no menu buttons) |
+| `hold_action` | action | Hold action |
+| `confirm` | text | Ask before the tap action (question text) |
 
 ```yaml
 type: custom:ds-button
-entity: light.kitchen
-name: Kitchen
+name: Scenes
+icon: mdi:palette
+buttons:                  # with buttons it opens a menu
+  - name: Movie
+    icon: mdi:movie-open
+    action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.movie } }
+  - name: All off
+    icon: mdi:power
+    style: warn
+    confirm: Turn everything off?
+    action: { action: perform-action, perform_action: light.turn_off, target: { entity_id: all } }
+```
+
+## `ds-tiles` — Tiles & menus
+
+Status tiles that open your own DS control menus: choose the buttons and what each one does.
+
+| Option | Type | Description |
+|---|---|---|
+| `tiles` | list | Tiles (tap opens the tile's menu, hold shows details) See [menus.md](menus.md). |
+| `columns` | number | Tiles per row Default: `3`. |
+
+```yaml
+type: custom:ds-tiles
+columns: 3
+tiles:
+  - name: Garage
+    icon: mdi:garage
+    entity: cover.garage_door
+    buttons:
+      - name: Open
+        icon: mdi:arrow-up
+        state: open
+        hold: true
+        action: { action: perform-action, perform_action: cover.open_cover, target: { entity_id: cover.garage_door } }
+      - name: Close
+        icon: mdi:arrow-down
+        state: closed
+        action: { action: perform-action, perform_action: cover.close_cover, target: { entity_id: cover.garage_door } }
+  - entity: light.kitchen     # no buttons: tap toggles
 ```
 
 ## `ds-panel` — Panel (full-screen layout)

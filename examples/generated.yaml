@@ -1,0 +1,10 @@
+# The whole dashboard is generated from your areas and devices.
+# New dashboard → ⋮ → Edit → ⋮ → Raw configuration editor → paste this → Save.
+# Later: ⋮ → Take control to edit the generated cards one by one.
+strategy:
+  type: custom:ds-strand
+  title: Safehouse
+  theme: DS Strand
+  # areas: [kitchen, living_room, office]   # only these, in this order
+  # exclude_areas: [garage]
+  # area_views: false                       # just the home view

@@ -1,0 +1,113 @@
+# Menus: tiles that open your own control sheets, a menu button, custom alarm buttons,
+# and a DS menu on a standard Home Assistant tile. Swap in your own entity IDs.
+title: Control
+views:
+  - title: Control
+    path: control
+    type: sections
+    theme: DS Strand
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: custom:ds-tiles
+            columns: 3
+            tiles:
+              - name: Garage
+                icon: mdi:garage
+                entity: cover.garage_door
+                keypad: optional
+                buttons:
+                  - name: Open
+                    sub: full
+                    icon: mdi:arrow-up
+                    state: open
+                    hold: true
+                    action: { action: perform-action, perform_action: cover.open_cover, target: { entity_id: cover.garage_door } }
+                  - name: Close
+                    icon: mdi:arrow-down
+                    state: closed
+                    action: { action: perform-action, perform_action: cover.close_cover, target: { entity_id: cover.garage_door } }
+                  - name: Stop
+                    icon: mdi:stop
+                    style: warn
+                    wide: true
+                    action: { action: perform-action, perform_action: cover.stop_cover, target: { entity_id: cover.garage_door } }
+                  - name: Porch light
+                    icon: mdi:outdoor-lamp
+                    entity: light.porch
+                    state: "on"
+                    keep_open: true
+                    action: { action: toggle, entity: light.porch }
+              - name: Vacuum
+                icon: mdi:robot-vacuum
+                entity: vacuum.robot
+                buttons:
+                  - name: Clean
+                    icon: mdi:play
+                    state: cleaning
+                    action: { action: perform-action, perform_action: vacuum.start, target: { entity_id: vacuum.robot } }
+                  - name: Dock
+                    icon: mdi:home-import-outline
+                    state: docked
+                    action: { action: perform-action, perform_action: vacuum.return_to_base, target: { entity_id: vacuum.robot } }
+                  - name: Kitchen only
+                    icon: mdi:countertop
+                    wide: true
+                    action: { action: perform-action, perform_action: script.vacuum_kitchen }
+              - entity: light.kitchen            # no buttons: tap toggles, hold shows details
+
+          - type: custom:ds-button
+            name: Scenes
+            icon: mdi:palette
+            buttons:
+              - name: Movie
+                icon: mdi:movie-open
+                action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.movie } }
+              - name: Dinner
+                icon: mdi:silverware-fork-knife
+                action: { action: perform-action, perform_action: scene.turn_on, target: { entity_id: scene.dinner } }
+              - name: All off
+                icon: mdi:power
+                style: warn
+                wide: true
+                confirm: Turn every light off?
+                action: { action: perform-action, perform_action: light.turn_off, target: { entity_id: all } }
+
+      - type: grid
+        cards:
+          - type: custom:ds-security
+            lock: lock.front_door
+            alarm: alarm_control_panel.home
+            lockdown: input_boolean.lockdown
+            alarm_modes: [home, away, night]
+            alarm_buttons:
+              - name: Panic
+                sub: hold · sound sirens
+                icon: mdi:alarm-light
+                style: warn
+                hold: true
+                wide: true
+                action: { action: perform-action, perform_action: script.panic }
+            lock_buttons:
+              - name: Porch light
+                icon: mdi:outdoor-lamp
+                entity: light.porch
+                state: "on"
+                keep_open: true
+                action: { action: toggle, entity: light.porch }
+
+          # A standard Home Assistant tile that opens a DS menu
+          - type: tile
+            entity: media_player.living_room
+            tap_action:
+              action: fire-dom-event
+              ds_menu:
+                name: Living room speaker
+                icon: mdi:speaker
+                entity: media_player.living_room
+                columns: 3
+                buttons:
+                  - { name: Play, icon: mdi:play, state: playing, action: { action: perform-action, perform_action: media_player.media_play, target: { entity_id: media_player.living_room } } }
+                  - { name: Pause, icon: mdi:pause, state: paused, action: { action: perform-action, perform_action: media_player.media_pause, target: { entity_id: media_player.living_room } } }
+                  - { name: Next, icon: mdi:skip-next, keep_open: true, action: { action: perform-action, perform_action: media_player.media_next_track, target: { entity_id: media_player.living_room } } }

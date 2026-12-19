@@ -1,11 +1,14 @@
 import { DsCard, defineCard, LINGO_FIELD, labeler } from "../core/base.js";
 import { esc, pad, bad, num, pct, domain, clamp, tgt, tgtShift, tgtHtml, tgtText, tgtData } from "../core/util.js";
+import { actionSelector } from "../core/actions.js";
+import { makeListEditor } from "../core/editor.js";
 
 // Rooms ("knots") along a strand: temperature/humidity, heating with inline target,
 // control buttons and curtain presets. Made for phones; two columns on wide screens.
 class DsKnots extends DsCard {
   static get defaults() { return { rooms: [], hide_frame: true }; }
   static getStubConfig() { return { rooms: [{ name: "Kitchen", controls: [] }] }; }
+  static getConfigElement() { return document.createElement("ds-knots-editor"); }
   static getConfigForm() {
     return {
       schema: [
@@ -15,8 +18,17 @@ class DsKnots extends DsCard {
           temperature: { label: "Temperature sensor", selector: { entity: { domain: "sensor" } } },
           humidity: { label: "Humidity sensor", selector: { entity: { domain: "sensor" } } },
           climate: { label: "Thermostat", selector: { entity: { domain: "climate" } } },
-          controls: { label: "Buttons (entity, name, icon, tap_service)", selector: { object: {} } },
-          presets: { label: "Curtain presets (entity, name)", selector: { object: {} } },
+          controls: { label: "Buttons", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
+            entity: { label: "Entity", required: true, selector: { entity: {} } },
+            name: { label: "Name", selector: { text: {} } },
+            icon: { label: "Icon", selector: { icon: {} } },
+            tap_action: { label: "Tap action (default: toggle)", selector: actionSelector("toggle") },
+            hold_action: { label: "Hold action (default: details)", selector: actionSelector("more-info") },
+          } } } },
+          presets: { label: "Curtain presets (scenes/scripts)", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
+            entity: { label: "Scene or script", required: true, selector: { entity: { domain: ["scene", "script"] } } },
+            name: { label: "Label", selector: { text: {} } },
+          } } } },
         } } } },
         { type: "expandable", title: "Look", icon: "mdi:palette-outline", schema: [
           { name: "title", selector: { text: {} } }, { name: "hide_frame", selector: { boolean: {} } }, { name: "fill", selector: { boolean: {} } }, LINGO_FIELD,
@@ -107,12 +119,17 @@ class DsKnots extends DsCard {
         var el = self.$("c" + i + "-" + j), dom = domain(x.entity);
         self.press(el, {
           tap: function () {
+            if (x.tap_action) {
+              self.action(x.tap_action, { entity: x.entity, label: x.name });
+              if (!/^(toggle|more-info)$/.test(x.tap_action.action)) { el.classList.add("fired"); setTimeout(function () { el.classList.remove("fired"); }, 700); }
+              return;
+            }
             if (x.tap_service) self.svc(x.tap_service, x.tap_data);
             else if (dom === "scene" || dom === "script") self.call(dom, "turn_on", { entity_id: x.entity });
             else self.call("homeassistant", "toggle", { entity_id: x.entity });
             if (x.tap_service || dom === "scene" || dom === "script") { el.classList.add("fired"); setTimeout(function () { el.classList.remove("fired"); }, 700); }
           },
-          hold: function () { self.moreInfo(x.entity); },
+          hold: function () { if (x.hold_action) self.action(x.hold_action, { entity: x.entity, label: x.name }); else self.moreInfo(x.entity); },
         });
       });
       if (r.climate) self.$("ra" + i).addEventListener("click", function () { self.moreInfo(r.climate); });
@@ -181,5 +198,17 @@ class DsKnots extends DsCard {
     this.setMeta(this.t("lit", { n: lit, t: (c.rooms || []).length }) + (heat ? " · " + this.t("heating_n", { n: heat }) : ""));
   }
 }
+
+(function () {
+  var form = DsKnots.getConfigForm();
+  makeListEditor("ds-knots-editor", {
+    listKey: "rooms", listLabel: "Rooms", itemNoun: "room",
+    itemFields: form.schema[0].selector.object.fields,
+    itemTitle: function (r, i) { return (i + 1) + " · " + (r.name || "New room"); },
+    newItem: function () { return { name: "New room", controls: [] }; },
+    topSchema: form.schema.slice(1),
+    computeLabel: form.computeLabel,
+  });
+})();
 
 defineCard("ds-knots", DsKnots, { name: "DS · Knots (rooms)", description: "Rooms along a strand with temperature, heating target, buttons and curtain presets. Great on phones." });

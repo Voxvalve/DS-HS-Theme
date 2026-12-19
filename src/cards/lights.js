@@ -1,5 +1,6 @@
 import { DsCard, defineCard, LINGO_FIELD, labeler } from "../core/base.js";
 import { esc, bad, clamp, pct, domain } from "../core/util.js";
+import { actionSelector } from "../core/actions.js";
 
 // Dimmer bars + a grid of buttons (lights, switches, scenes, scripts) + All off.
 class DsLights extends DsCard {
@@ -11,15 +12,16 @@ class DsLights extends DsCard {
   static getConfigForm() {
     return {
       schema: [
-        { name: "dimmers", selector: { object: { multiple: true, label_field: "name", fields: {
+        { name: "dimmers", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
           entity: { label: "Light", required: true, selector: { entity: { domain: "light" } } },
           name: { label: "Name", selector: { text: {} } },
         } } } },
-        { name: "buttons", selector: { object: { multiple: true, label_field: "name", fields: {
+        { name: "buttons", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
           entity: { label: "Entity", required: true, selector: { entity: {} } },
           name: { label: "Name", selector: { text: {} } },
           icon: { label: "Icon", selector: { icon: {} } },
-          tap_service: { label: "Run this action instead of toggling (e.g. script.welcome)", selector: { text: {} } },
+          tap_action: { label: "Tap action (default: toggle)", selector: actionSelector("toggle") },
+          hold_action: { label: "Hold action (default: details)", selector: actionSelector("more-info") },
         } } } },
         { type: "grid", name: "", schema: [
           { name: "columns", selector: { number: { min: 1, max: 6, mode: "box" } } },
@@ -64,9 +66,9 @@ class DsLights extends DsCard {
   }
 
   render() {
-    var c = this._config;
+    var c = this._config, self = this;
     var dims = (c.dimmers || []).map(function (d, i) {
-      return '<div class="dim off" id="d' + i + '"><div class="fill" id="df' + i + '"></div><div class="lab"><span class="n">' + esc(d.name || d.entity) + '</span><span class="s" id="ds' + i + '">—</span></div><button class="pw" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button></div>';
+      return '<div class="dim off" id="d' + i + '"><div class="fill" id="df' + i + '"></div><div class="lab"><span class="n">' + esc(d.name || self.name(d.entity)) + '</span><span class="s" id="ds' + i + '">—</span></div><button class="pw" aria-label="Power"><ha-icon icon="mdi:power"></ha-icon></button></div>';
     }).join("");
     var self = this;
     var btns = (c.buttons || []).map(function (b, i) {
@@ -120,6 +122,11 @@ class DsLights extends DsCard {
       var e = typeof b === "string" ? { entity: b } : b, el = self.$("b" + i), dom = domain(e.entity);
       self.press(el, {
         tap: function () {
+          if (e.tap_action) {
+            self.action(e.tap_action, { entity: e.entity, label: e.name });
+            if (!/^(toggle|more-info)$/.test(e.tap_action.action)) { el.classList.add("fired"); setTimeout(function () { el.classList.remove("fired"); }, 700); }
+            return;
+          }
           if (e.tap_service) self.svc(e.tap_service, e.tap_data);
           else if (dom === "scene") self.call("scene", "turn_on", { entity_id: e.entity });
           else if (dom === "script") self.call("script", "turn_on", { entity_id: e.entity });
@@ -127,7 +134,7 @@ class DsLights extends DsCard {
           else self.call("homeassistant", "toggle", { entity_id: e.entity });
           if (e.tap_service || /^(scene|script|automation)$/.test(dom)) { el.classList.add("fired"); setTimeout(function () { el.classList.remove("fired"); }, 700); }
         },
-        hold: function () { self.moreInfo(e.entity); },
+        hold: function () { if (e.hold_action) self.action(e.hold_action, { entity: e.entity, label: e.name }); else self.moreInfo(e.entity); },
       });
     });
     var ao = this.$("alloff");

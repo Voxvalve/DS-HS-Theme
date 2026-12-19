@@ -1,5 +1,5 @@
 import { DsCard, defineCard, LINGO_FIELD, labeler } from "../core/base.js";
-import { nextWet } from "../core/util.js";
+import { nextWet, subscribeForecast } from "../core/util.js";
 
 // Banner that appears when rain/snow/storm is forecast within N hours. Hidden otherwise.
 class DsTimefall extends DsCard {
@@ -43,10 +43,8 @@ class DsTimefall extends DsCard {
   start() {
     var self = this, c = this._config;
     if (this._hass.connection && this._hass.connection.subscribeMessage) {
-      this._unsub = this._hass.connection
-        .subscribeMessage(function (ev) { self._fc = ev.forecast || []; self.update(); },
-          { type: "weather/subscribe_forecast", forecast_type: "hourly", entity_id: c.weather })
-        .catch(function () { self._unsub = null; });
+      var sub = subscribeForecast(this._hass, c.weather, "hourly", function (fc) { self._fc = fc; self.update(); });
+      this._unsub = sub ? sub.catch(function () { self._unsub = null; }) : null;
     }
   }
   stop() { if (this._unsub) { this._unsub.then(function (u) { if (typeof u === "function") u(); }); this._unsub = null; } }

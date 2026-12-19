@@ -8,7 +8,7 @@ class DsPollen extends DsCard {
     return {
       schema: [
         { name: "forecast", selector: { entity: { domain: "sensor" } } },
-        { name: "items", selector: { object: { multiple: true, label_field: "name", fields: {
+        { name: "items", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
           entity: { label: "Sensor", required: true, selector: { entity: { domain: "sensor" } } },
           name: { label: "Name", selector: { text: {} } },
           icon: { label: "Icon", selector: { icon: {} } },

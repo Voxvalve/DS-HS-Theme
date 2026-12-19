@@ -1,5 +1,8 @@
 import { DsCard, defineCard, LINGO_FIELD, labeler } from "../core/base.js";
 import { esc, bad, ago } from "../core/util.js";
+import { BUTTONS_SELECTOR, buttonsHtml, wireButtons } from "../core/menu.js";
+import { TILE_CSS, TILES_SELECTOR, TILE_FIELDS, tileHtml, wireTile, updateTile } from "../core/tiles.js";
+import { makeListEditor } from "../core/editor.js";
 
 // Entrance (lock), Alarm and Lockdown tiles with themed sheets + optional charger banner.
 class DsSecurity extends DsCard {
@@ -24,6 +27,14 @@ class DsSecurity extends DsCard {
           { value: "home", label: "Home" }, { value: "away", label: "Away" }, { value: "night", label: "Night" },
           { value: "vacation", label: "Vacation" }, { value: "custom", label: "Custom bypass" },
         ] } } },
+        { type: "expandable", title: "Your own buttons & tiles", icon: "mdi:gesture-tap-button", schema: [
+          { name: "lock_buttons", selector: BUTTONS_SELECTOR },
+          { name: "alarm_buttons", selector: BUTTONS_SELECTOR },
+          { name: "tiles", selector: TILES_SELECTOR },
+          { name: "hide_standard", selector: { select: { multiple: true, mode: "list", options: [
+            { value: "lock", label: "Built-in Seal/Unseal/Open buttons" }, { value: "alarm", label: "Built-in alarm mode buttons" },
+          ] } } },
+        ] },
         { type: "expandable", title: "Guest charger banner", icon: "mdi:ev-station", schema: [
           { name: "charger_plate", selector: { entity: { domain: ["input_text", "sensor"] } } },
           { name: "charger_authorized", selector: { entity: { domain: ["binary_sensor", "input_boolean"] } } },
@@ -36,11 +47,12 @@ class DsSecurity extends DsCard {
       ],
       computeLabel: labeler({
         lock: "Door lock", lock_name: "Lock name", alarm: "Alarm panel", alarm_name: "Alarm name",
-        lockdown: "Lockdown switch", lockdown_name: "Lockdown name", alarm_modes: "Alarm modes to offer (none ticked = Home, Away, Night, Vacation)",
+        lockdown: "Lockdown switch", lockdown_name: "Lockdown name", lock_buttons: "Extra buttons in the entrance menu", alarm_buttons: "Extra buttons in the alarm menu (get the typed code)", tiles: "Extra tiles next to Entrance / Alarm / Lockdown", hide_standard: "Hide built-in buttons (use only your own)", alarm_modes: "Alarm modes to offer (none ticked = Home, Away, Night, Vacation)",
         charger_plate: "Last seen plate", charger_authorized: "Plate authorized sensor", charger_authorize: "Authorize script",
       }),
     };
   }
+  static getConfigElement() { return document.createElement("ds-security-editor"); }
   getGridOptions() { return { columns: 12, rows: "auto", min_columns: 6 }; }
   getCardSize() { return 3; }
   defaultTitle() { return this.t("security"); }
@@ -48,14 +60,7 @@ class DsSecurity extends DsCard {
   static get styles() {
     return `
     .row { display: grid; gap: 8px; }
-    .st { position: relative; min-height: 86px; padding: 10px 10px 12px; border: 1px solid var(--line); background: rgba(255,255,255,0.02); text-align: left; display: flex; flex-direction: column; justify-content: space-between; transition: background .2s, border-color .2s; }
-    .st ha-icon { --mdc-icon-size: 26px; color: var(--mut); }
-    .st .n { font-family: var(--fc); font-size: 17px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; margin-top: 6px; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .st .s { font-family: var(--fm); font-size: 10.5px; letter-spacing: 1.5px; color: var(--mut); margin-top: 4px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .st.good ha-icon, .st.good .s { color: var(--ok); }
-    .st.on { border-color: var(--gold); background: var(--gold-soft); } .st.on ha-icon, .st.on .s { color: var(--gold); }
-    .st.bad { border-color: var(--alert); background: var(--alert-soft); } .st.bad ha-icon, .st.bad .s { color: var(--alert); }
-    .st:active { transform: scale(0.98); }
+    ${TILE_CSS}
     .plate { display: none; align-items: center; gap: 12px; padding: 10px 12px; margin-top: 10px; border: 1px solid rgba(240,164,58,0.55); background: var(--gold-soft); }
     .plate.show { display: flex; }
     .plate ha-icon { --mdc-icon-size: 28px; color: var(--gold); flex: none; }
@@ -66,16 +71,18 @@ class DsSecurity extends DsCard {
   }
 
   render() {
-    var c = this._config, n = (c.lock ? 1 : 0) + (c.alarm ? 1 : 0) + (c.lockdown ? 1 : 0);
+    var c = this._config, extra = c.tiles || [], n = (c.lock ? 1 : 0) + (c.alarm ? 1 : 0) + (c.lockdown ? 1 : 0) + extra.length;
     function tile(id, name, icon) {
       return '<button class="st" id="' + id + '"><ha-icon id="' + id + '-i" icon="' + icon + '"></ha-icon><div><div class="n">' + esc(name) + '</div><div class="s" id="' + id + '-s">—</div></div></button>';
     }
     if (!n && !c.charger_plate) return '<div class="empty">Pick a lock, alarm or lockdown switch</div>';
+    var cols = c.columns || (n > 4 ? Math.ceil(n / 2) : n);
     return (
-      '<div class="row" style="grid-template-columns:repeat(' + Math.max(1, n) + ',1fr)">' +
+      '<div class="row' + (cols >= 4 ? " dense" : "") + '" style="grid-template-columns:repeat(' + Math.max(1, cols) + ',minmax(0,1fr))">' +
       (c.lock ? tile("lk", c.lock_name || this.t("entrance"), "mdi:lock") : "") +
       (c.alarm ? tile("al", c.alarm_name || this.t("alarm"), "mdi:shield-home") : "") +
       (c.lockdown ? tile("ld", c.lockdown_name || this.t("lockdown"), "mdi:shield-home-outline") : "") +
+      extra.map(function (t, i) { return tileHtml("x" + i, t); }).join("") +
       "</div>" +
       (c.charger_plate ? '<div class="plate" id="plate"><ha-icon icon="mdi:ev-station"></ha-icon><div class="tx"><div class="lbl">' + esc(this.t("porter_unknown")) + '</div><span class="pn" id="pn">—</span></div><button id="pb">' + esc(this.t("connect")) + "</button></div>" : "")
     );
@@ -95,6 +102,7 @@ class DsSecurity extends DsCard {
         },
         hold: function () { self.moreInfo(c.lockdown); },
       });
+    (c.tiles || []).forEach(function (t, i) { wireTile(self, self.$("x" + i), t); });
     if (c.charger_plate)
       this.$("pb").addEventListener("click", function () {
         var plate = (self.st(c.charger_plate) || {}).state || "";
@@ -147,6 +155,8 @@ class DsSecurity extends DsCard {
       this.$("ld-s").textContent = bad(ld) ? this.t("no_signal") : this.t(on ? "lockdown_on" : "lockdown_off");
       this.$("ld-i").setAttribute("icon", on ? "mdi:shield-home" : "mdi:shield-home-outline");
     }
+    var self = this;
+    (c.tiles || []).forEach(function (t, i) { if (updateTile(self, "x" + i, t) === "bad") alerts++; });
     this.setMeta(alerts ? this.t("threats") + " · " + alerts : this.t("no_threats"), alerts ? "bad" : "good");
     if (c.charger_plate) {
       var auth = this.st(c.charger_authorized), pl = this.st(c.charger_plate);
@@ -167,11 +177,13 @@ class DsSecurity extends DsCard {
     var body = "";
     if (kind === "lock") {
       var f = st ? st.attributes.supported_features || 0 : 0, locked = st && st.state === "locked";
+      var hideLock = (c.hide_standard || []).indexOf("lock") >= 0;
       body =
-        '<div class="acts">' +
+        '<div class="acts">' + (hideLock ? "" :
         '<button class="ab' + (locked ? " cur" : "") + '" data-a="lock"><ha-icon icon="mdi:lock"></ha-icon><span class="t">' + esc(this.t("lock_action")) + "<small>" + esc(this.t("tap_lock")) + "</small></span></button>" +
         '<button class="ab warn" data-hold="unlock"><ha-icon icon="mdi:lock-open-variant"></ha-icon><span class="t">' + esc(this.t("unlock_action")) + "<small>" + esc(this.t("hold_unlock")) + '</small></span><i class="hb"></i></button>' +
-        (f & 1 ? '<button class="ab warn wide" data-hold="open"><ha-icon icon="mdi:door-open"></ha-icon><span class="t">' + esc(this.t("open_action")) + "<small>" + esc(this.t("hold_open")) + '</small></span><i class="hb"></i></button>' : "") +
+        (f & 1 ? '<button class="ab warn wide" data-hold="open"><ha-icon icon="mdi:door-open"></ha-icon><span class="t">' + esc(this.t("open_action")) + "<small>" + esc(this.t("hold_open")) + '</small></span><i class="hb"></i></button>' : "")) +
+        buttonsHtml(this, c.lock_buttons, c.lock, "xb") +
         "</div>";
     } else {
       var a = st ? st.attributes : {}, sf = a.supported_features != null ? a.supported_features : 63, s0 = st ? st.state : "";
@@ -184,6 +196,8 @@ class DsSecurity extends DsCard {
         [16, "custom", "armed_custom_bypass", "alarm_arm_custom_bypass", "mdi:shield", "custom zones"],
         [32, "vacation", "armed_vacation", "alarm_arm_vacation", "mdi:airplane", "long absence"],
       ].filter(function (m) { return (sf & m[0]) && want.indexOf(m[1]) >= 0; });
+      var hideAlarm = (c.hide_standard || []).indexOf("alarm") >= 0;
+      if (hideAlarm) modes = [];
       body =
         (needCode
           ? '<div class="code"><div class="disp empty" id="code">' + esc(this.t("enter_code")) + '</div><div class="keys">' +
@@ -195,7 +209,8 @@ class DsSecurity extends DsCard {
         modes.map(function (m) {
           return '<button class="ab' + (s0 === m[2] ? " cur" : "") + '" data-arm="' + m[3] + '" data-code="' + (armCode ? 1 : 0) + '" data-label="' + esc(pre + " · " + m[1]) + '"><ha-icon icon="' + m[4] + '"></ha-icon><span class="t">' + esc(pre + " · " + m[1]) + "<small>" + m[5] + "</small></span></button>";
         }).join("") +
-        '<button class="ab warn' + (modes.length % 2 ? "" : " wide") + (s0 === "disarmed" ? " cur" : "") + '" data-arm="alarm_disarm" data-code="' + (needCode ? 1 : 0) + '" data-label="' + esc(this.t("disarm_action")) + '"><ha-icon icon="mdi:shield-off-outline"></ha-icon><span class="t">' + esc(this.t("disarm_action")) + "<small>disarm</small></span></button>" +
+        (hideAlarm ? "" : '<button class="ab warn' + (modes.length % 2 ? "" : " wide") + (s0 === "disarmed" ? " cur" : "") + '" data-arm="alarm_disarm" data-code="' + (needCode ? 1 : 0) + '" data-label="' + esc(this.t("disarm_action")) + '"><ha-icon icon="mdi:shield-off-outline"></ha-icon><span class="t">' + esc(this.t("disarm_action")) + "<small>disarm</small></span></button>") +
+        buttonsHtml(this, c.alarm_buttons, c.alarm, "xb") +
         "</div>";
     }
     var html =
@@ -204,7 +219,9 @@ class DsSecurity extends DsCard {
       '<div><div class="sh-n">' + esc(kind === "lock" ? c.lock_name || this.t("entrance") : c.alarm_name || this.t("alarm")) + '</div><div class="sh-s ' + cls + '">' + esc(info[0]) + "</div></div></div>" +
       '<div class="sh-meta">' + esc(meta) + "</div>" + body +
       '<div class="sh-foot"><button data-details>' + esc(this.t("details")) + "</button><button data-sheet-close>" + esc(this.t("close")) + "</button></div>";
-    return { html: html, key: kind + "|" + (st ? st.state + st.last_changed : "") };
+    var xs = kind === "lock" ? c.lock_buttons : c.alarm_buttons, self = this;
+    var xkey = (xs || []).map(function (b) { var e = self.st(b.entity || id); return e ? e.state : ""; }).join(",");
+    return { html: html, key: kind + "|" + (st ? st.state + st.last_changed : "") + "|" + xkey };
   }
 
   wireSheet(kind, box) {
@@ -221,6 +238,11 @@ class DsSecurity extends DsCard {
         self.call("lock", act, { entity_id: id });
         self.toast(self.t("order_sent") + " · " + self.t(act === "open" ? "open_action" : "unlock_action"));
       });
+    });
+    wireButtons(this, box, kind === "lock" ? c.lock_buttons : c.alarm_buttons, id, {
+      prefix: "xb",
+      getCode: function () { return self._code || ""; },
+      after: function () { self._code = ""; showCode(); },
     });
     function showCode() {
       var d = box.querySelector("#code");
@@ -256,5 +278,24 @@ class DsSecurity extends DsCard {
   }
   closeSheet() { this._code = ""; super.closeSheet(); }
 }
+
+(function () {
+  var form = DsSecurity.getConfigForm();
+  var strip = function (schema) {
+    return schema.filter(function (x) { return x.name !== "tiles"; }).map(function (x) { return x.schema ? Object.assign({}, x, { schema: strip(x.schema) }) : x; });
+  };
+  makeListEditor("ds-security-editor", {
+    listKey: "tiles", listLabel: "Extra tiles", itemNoun: "tile",
+    hint: "Your own tiles next to Entrance / Alarm / Lockdown, each with its own menu.",
+    itemFields: TILE_FIELDS,
+    itemTitle: function (t, i, hass) {
+      var st = hass && t.entity ? hass.states[t.entity] : null;
+      return (i + 1) + " · " + (t.name || (st && st.attributes.friendly_name) || t.entity || "New tile");
+    },
+    newItem: function () { return { name: "New tile", icon: "mdi:gesture-tap-button", buttons: [] }; },
+    topSchema: strip(form.schema),
+    computeLabel: form.computeLabel,
+  });
+})();
 
 defineCard("ds-security", DsSecurity, { name: "DS · Odradek (security)", description: "Lock, alarm and lockdown tiles with themed control sheets and an optional guest-charger banner." });

@@ -1,6 +1,6 @@
 {
   "name": "ds-hs-theme",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Death Stranding-inspired theme system for Home Assistant dashboards: themed element cards, visual editors and HA themes.",
   "private": true,
   "type": "module",

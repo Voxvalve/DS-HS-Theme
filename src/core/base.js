@@ -1,6 +1,8 @@
 import { BASE_CSS, OVERLAYS } from "./styles.js";
 import { lingoText } from "./lingo.js";
 import { esc } from "./util.js";
+import { menuSheet, wireMenu } from "./menu.js";
+import { runAction } from "./actions.js";
 
 // Base for every DS element.
 // Subclasses implement: static defaults, static styles, render(), wire(), update()
@@ -94,7 +96,19 @@ export class DsCard extends HTMLElement {
     if (!id) return;
     var ev = new Event("hass-more-info", { bubbles: true, composed: true });
     ev.detail = { entityId: id };
-    this.dispatchEvent(ev);
+    this._eventTarget().dispatchEvent(ev);
+  }
+  // Element that Home Assistant events are dispatched from (overridden by the global menu host).
+  _eventTarget() { return this; }
+
+  // Run a standard HA action config (see core/actions.js).
+  action(cfg, ctx) { return runAction(this, cfg, ctx); }
+
+  // Open a custom menu sheet (see core/menu.js).
+  openMenu(menu) {
+    this._menu = menu;
+    this._code = "";
+    this.openSheet("__menu");
   }
 
   toast(msg) {
@@ -158,11 +172,13 @@ export class DsCard extends HTMLElement {
   }
   closeSheet() {
     this._sheetKind = null;
+    this._code = "";
     this.$("ds-sheet").classList.remove("show");
   }
   _renderSheet(force) {
-    if (!this.sheet) return;
-    var res = this.sheet(this._sheetKind);
+    var isMenu = this._sheetKind === "__menu";
+    if (!isMenu && !this.sheet) return;
+    var res = isMenu ? menuSheet(this, this._menu) : this.sheet(this._sheetKind);
     if (!res) return;
     if (!force && res.key === this._sheetKey) return;
     this._sheetKey = res.key;
@@ -172,7 +188,8 @@ export class DsCard extends HTMLElement {
     Array.prototype.forEach.call(box.querySelectorAll("[data-sheet-close]"), function (b) {
       b.addEventListener("click", function () { if (!self.fresh()) self.closeSheet(); });
     });
-    if (this.wireSheet) this.wireSheet(this._sheetKind, box);
+    if (isMenu) wireMenu(this, this._menu, box);
+    else if (this.wireSheet) this.wireSheet(this._sheetKind, box);
   }
 
   // Hold-to-confirm button inside a sheet

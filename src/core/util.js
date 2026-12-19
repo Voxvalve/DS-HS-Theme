@@ -135,3 +135,15 @@ export function tgtText(v) { return v.length === 1 ? v[0].toFixed(1) + "°" : v[
 export function tgtData(id, v) {
   return v.length === 1 ? { entity_id: id, temperature: v[0] } : { entity_id: id, target_temp_low: v[0], target_temp_high: v[1] };
 }
+
+// Subscribe to a weather forecast, picking a type the entity actually supports
+// (supported_features: 1 = daily, 2 = hourly, 4 = twice daily). Returns the unsubscribe promise.
+export function subscribeForecast(hass, entity, preferred, cb) {
+  if (!hass || !entity || !hass.connection || !hass.connection.subscribeMessage) return null;
+  var st = hass.states[entity], f = st ? st.attributes.supported_features || 0 : 0;
+  var bits = { daily: 1, hourly: 2, twice_daily: 4 };
+  var order = [preferred || "hourly", "hourly", "twice_daily", "daily"];
+  var type = order.find(function (t) { return f & bits[t]; });
+  if (!type) return null;
+  return hass.connection.subscribeMessage(function (ev) { cb(ev.forecast || [], type); }, { type: "weather/subscribe_forecast", forecast_type: type, entity_id: entity });
+}

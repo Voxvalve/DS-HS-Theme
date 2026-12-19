@@ -73,7 +73,7 @@ ha-icon { display: inline-flex; }
 .toast.up { bottom: auto; top: calc(16px + env(safe-area-inset-top)); }
 
 /* confirm dialog */
-.modal { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(4, 6, 8, 0.72);
+.modal { position: fixed; inset: 0; z-index: 110; display: none; align-items: center; justify-content: center; padding: 24px; background: rgba(4, 6, 8, 0.72);
   font-family: var(--fs); color: var(--txt); -webkit-user-select: none; user-select: none; }
 .modal.show { display: flex; }
 .mbox { width: 100%; max-width: 380px; background: var(--sheet); border: 1px solid var(--line2); padding: 18px 16px 16px; position: relative; }
@@ -108,7 +108,10 @@ ha-icon { display: inline-flex; }
 .ab .t small { display: block; font-family: var(--fm); font-size: 9.5px; letter-spacing: 1.5px; color: var(--mut); font-weight: 400; margin-top: 3px; }
 .ab:active { background: rgba(159, 211, 222, 0.15); }
 .ab.cur { border-color: var(--ok); background: var(--ok-soft); } .ab.cur ha-icon { color: var(--ok); }
-.ab.warn ha-icon { color: var(--gold); }
+.ab.warn ha-icon, .ab.accent ha-icon { color: var(--gold); }
+.ab.warn { border-left: 2px solid var(--gold); }
+.ab .t { min-width: 0; overflow: hidden; }
+.ab .t small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ab.wide { grid-column: 1 / -1; }
 .ab .hb { position: absolute; left: 0; bottom: 0; height: 3px; width: 0; background: var(--gold); }
 .ab.holding .hb { width: 100%; transition: width .9s linear; }

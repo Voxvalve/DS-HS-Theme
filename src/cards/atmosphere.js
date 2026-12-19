@@ -1,5 +1,5 @@
 import { DsCard, defineCard, LINGO_FIELD, labeler } from "../core/base.js";
-import { esc, pad, bad, num, clamp, WX_ICONS, isWet } from "../core/util.js";
+import { esc, pad, bad, num, clamp, WX_ICONS, isWet, subscribeForecast } from "../core/util.js";
 
 var AIR = [
   ["temperature", "TEMP", "°", function () { return 0; }, function (v) { return ((v - 10) / 20) * 100; }, 1],
@@ -92,10 +92,8 @@ class DsAtmosphere extends DsCard {
   start() {
     var self = this, c = this._config;
     if (c.weather && this._hass.connection && this._hass.connection.subscribeMessage) {
-      this._unsub = this._hass.connection
-        .subscribeMessage(function (ev) { self._fc = ev.forecast || []; self._renderFc(); },
-          { type: "weather/subscribe_forecast", forecast_type: c.forecast_type || "hourly", entity_id: c.weather })
-        .catch(function () { self._unsub = null; });
+      var sub = subscribeForecast(this._hass, c.weather, c.forecast_type || "hourly", function (fc) { self._fc = fc; self._renderFc(); });
+      this._unsub = sub ? sub.catch(function () { self._unsub = null; }) : null;
     }
   }
   stop() { if (this._unsub) { this._unsub.then(function (u) { if (typeof u === "function") u(); }); this._unsub = null; } }

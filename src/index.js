@@ -20,7 +20,10 @@ import "./cards/pollen.js";
 import "./cards/orders.js";
 import "./cards/knots.js";
 import "./cards/button.js";
+import "./cards/tiles.js";
 import "./cards/panel.js";
+import "./core/global.js";
+import "./strategy.js";
 
 window.DS_HS_THEME_VERSION = __DS_VERSION__;
 console.info(

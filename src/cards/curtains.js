@@ -12,12 +12,12 @@ class DsCurtains extends DsCard {
   static getConfigForm() {
     return {
       schema: [
-        { name: "curtains", selector: { object: { multiple: true, label_field: "name", fields: {
+        { name: "curtains", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
           entity: { label: "Curtain / blind", required: true, selector: { entity: { domain: "cover" } } },
           name: { label: "Name", selector: { text: {} } },
           type: { label: "Opening", selector: { select: { mode: "dropdown", options: [{ value: "window", label: "Window (half height)" }, { value: "door", label: "Door (full height)" }] } } },
         } } } },
-        { name: "presets", selector: { object: { multiple: true, label_field: "name", fields: {
+        { name: "presets", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
           entity: { label: "Automation / script / scene", required: true, selector: { entity: { domain: ["automation", "script", "scene"] } } },
           name: { label: "Label (e.g. 25%)", selector: { text: {} } },
         } } } },

@@ -19,7 +19,7 @@ class DsClimate extends DsCard {
           { name: "step", selector: { number: { min: 0.1, max: 5, step: 0.1, mode: "box" } } },
           { name: "show_modes", selector: { boolean: {} } },
         ] },
-        { name: "windows", selector: { object: { multiple: true, label_field: "name", fields: {
+        { name: "windows", selector: { object: { multiple: true, label_field: "name", description_field: "entity", fields: {
           entity: { label: "Window sensor", required: true, selector: { entity: { domain: "binary_sensor" } } },
           name: { label: "Name", selector: { text: {} } },
         } } } },
