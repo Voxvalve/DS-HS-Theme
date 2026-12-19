@@ -103,6 +103,7 @@ class DsAtmosphere extends DsCard {
     if (!el || !this._fc) return;
     var now = Date.now(), daily = c.forecast_type === "daily", lang = (this._hass && this._hass.language) || "en";
     var items = this._fc.filter(function (f) { return new Date(f.datetime).getTime() > now - (daily ? 86400000 : 3600000); }).slice(0, +c.slots || 5);
+    if (!items.length) { el.innerHTML = '<div class="empty" style="grid-column:1/-1;align-self:center">' + esc(this.t("no_forecast")) + "</div>"; return; }
     el.innerHTML = items.map(function (f) {
       var t = new Date(f.datetime), wet = isWet(f), h;
       try { h = daily ? t.toLocaleDateString(lang, { weekday: "short" }) : pad(t.getHours()) + ":00"; } catch (e) { h = pad(t.getHours()) + ":00"; }
