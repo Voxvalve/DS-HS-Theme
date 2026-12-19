@@ -1,0 +1,56 @@
+# Wall tablet / kiosk: one panel view, scaled to fill a 1280×800 screen exactly.
+# Raw configuration editor → paste this whole file. Replace the entity IDs with yours.
+# Tip: hide Home Assistant's header and sidebar with kiosk-mode (HACS) or Fully Kiosk.
+title: Kitchen
+views:
+  - title: Kitchen
+    path: kitchen
+    type: panel
+    theme: DS Strand
+    cards:
+      - type: custom:ds-panel
+        mode: fit
+        design_width: 1280
+        design_height: 800
+        header:
+          type: custom:ds-header
+          title: Food Room
+          subtitle: Knot 01
+          weather: weather.home
+          lock: lock.front_door
+          alarm: alarm_control_panel.home
+          lockdown: input_boolean.lockdown
+        columns:
+          - width: 1.3
+            cards:
+              - type: custom:ds-curtains
+                index: "01"
+                curtains:
+                  - { entity: cover.kitchen_window, name: Kitchen }
+                  - { entity: cover.patio_door, name: Door, type: door }
+                  - { entity: cover.dining_window, name: Table }
+                presets:
+                  - { entity: scene.curtains_25, name: 25% }
+                  - { entity: scene.curtains_50, name: 50% }
+                  - { entity: scene.curtains_75, name: 75% }
+                  - { entity: scene.curtains_100, name: 100% }
+          - width: 1
+            cards:
+              - type: custom:ds-camera
+                index: "02"
+                entity: camera.front_door
+                name: Front door
+                grow: 1.25          # share of the column's height
+              - type: custom:ds-security
+                index: "03"
+                lock: lock.front_door
+                alarm: alarm_control_panel.home
+                lockdown: input_boolean.lockdown
+                grow: 0             # 0 = natural height
+              - type: custom:ds-lights
+                index: "04"
+                columns: 2
+                grow: 0
+                buttons:
+                  - { entity: light.kitchen, name: Kitchen, icon: mdi:countertop }
+                  - { entity: light.dining, name: Table, icon: mdi:table-furniture }

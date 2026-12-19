@@ -1,0 +1,47 @@
+# Phone dashboard: one column, security on top, rooms below.
+title: Home
+views:
+  - title: Home
+    path: home
+    type: sections
+    theme: DS Strand          # or "DS Strand · Plain" for ordinary wording
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - type: custom:ds-header
+            title: Home
+            subtitle: Knot 00
+            weather: weather.home
+            lock: lock.front_door
+            alarm: alarm_control_panel.home
+            lockdown: input_boolean.lockdown
+          - type: custom:ds-timefall
+            weather: weather.home
+          - type: custom:ds-security
+            lock: lock.front_door
+            alarm: alarm_control_panel.home
+            alarm_modes: [home, away, night]
+            lockdown: input_boolean.lockdown
+          - type: custom:ds-knots
+            rooms:
+              - name: Kitchen
+                temperature: sensor.kitchen_temperature
+                humidity: sensor.kitchen_humidity
+                controls:
+                  - { entity: light.kitchen, name: Ceiling }
+                  - { entity: light.dining, name: Table }
+                presets:
+                  - { entity: scene.curtains_open, name: 100% }
+                  - { entity: scene.curtains_closed, name: 0% }
+              - name: Office
+                climate: climate.office
+                temperature: sensor.office_temperature
+                controls:
+                  - { entity: light.desk, name: Desk }
+          - type: custom:ds-pollen
+            forecast: sensor.pollen_forecast_text
+            items:
+              - { entity: sensor.pollen_grass, name: Grass }
+              - { entity: sensor.pollen_birch, name: Birch }

@@ -1,0 +1,285 @@
+# DS-HS Theme — Home Assistant themes
+# Copy this file to /config/themes/ and make sure configuration.yaml has:
+#   frontend:
+#     themes: !include_dir_merge_named themes
+# Then pick a theme in your profile, or per dashboard view (Edit view → Theme).
+#
+# The fonts ("Strand Sans/Cond/Mono") are loaded by the ds-hs-theme.js resource.
+#
+# --ds-* variables recolour every DS element. Copy a theme below and change them
+# to make your own variant.
+
+DS Strand:
+  # ── DS element palette ──
+  ds-ice: "#9fd3de"
+  ds-ice-dim: "rgba(159, 211, 222, 0.45)"
+  ds-line: "rgba(159, 211, 222, 0.16)"
+  ds-line-strong: "rgba(159, 211, 222, 0.32)"
+  ds-gold: "#f0a43a"
+  ds-gold-soft: "rgba(240, 164, 58, 0.18)"
+  ds-ok: "#7fd1a8"
+  ds-ok-soft: "rgba(127, 209, 168, 0.1)"
+  ds-alert: "#ff5a3c"
+  ds-alert-soft: "rgba(255, 90, 60, 0.12)"
+  ds-bg: "#0a0e11"
+  ds-panel: "rgba(17, 24, 29, 0.9)"
+  ds-sheet: "#111a1f"
+  ds-text: "#dce6e8"
+  ds-muted: "#7d8f95"
+  ds-lingo: ds
+
+  # ── Home Assistant UI ──
+  primary-font-family: '"Strand Sans", "Barlow", Roboto, sans-serif'
+  paper-font-common-base_-_font-family: '"Strand Sans", "Barlow", Roboto, sans-serif'
+  primary-color: "#9fd3de"
+  accent-color: "#f0a43a"
+  dark-primary-color: "#6fb3c2"
+  light-primary-color: "#c9e8ee"
+  primary-text-color: "#dce6e8"
+  secondary-text-color: "#7d8f95"
+  text-primary-color: "#0a0e11"
+  disabled-text-color: "#4b5a60"
+  divider-color: "rgba(159, 211, 222, 0.16)"
+  outline-color: "rgba(159, 211, 222, 0.32)"
+  primary-background-color: "#0a0e11"
+  secondary-background-color: "#111a1f"
+  card-background-color: "#111a1f"
+  ha-card-background: "rgba(17, 24, 29, 0.9)"
+  ha-card-border-radius: "0px"
+  ha-card-border-color: "rgba(159, 211, 222, 0.16)"
+  ha-card-border-width: "1px"
+  ha-card-box-shadow: "none"
+  ha-dialog-border-radius: "0px"
+  mdc-theme-surface: "#111a1f"
+  ha-dialog-surface-background: "#111a1f"
+  app-header-background-color: "#0a0e11"
+  app-header-text-color: "#dce6e8"
+  app-header-border-bottom: "1px solid rgba(159, 211, 222, 0.16)"
+  sidebar-background-color: "#0a0e11"
+  sidebar-text-color: "#7d8f95"
+  sidebar-selected-text-color: "#9fd3de"
+  sidebar-selected-icon-color: "#9fd3de"
+  sidebar-icon-color: "#7d8f95"
+  state-icon-color: "#9fd3de"
+  state-icon-active-color: "#f0a43a"
+  state-active-color: "#f0a43a"
+  state-on-color: "#f0a43a"
+  state-off-color: "#7d8f95"
+  state-light-on-color: "#f0a43a"
+  state-lock-locked-color: "#7fd1a8"
+  state-lock-unlocked-color: "#ff5a3c"
+  state-lock-jammed-color: "#ff5a3c"
+  state-alarm_control_panel-armed_away-color: "#7fd1a8"
+  state-alarm_control_panel-armed_home-color: "#7fd1a8"
+  state-alarm_control_panel-armed_night-color: "#7fd1a8"
+  state-alarm_control_panel-disarmed-color: "#7d8f95"
+  state-alarm_control_panel-triggered-color: "#ff5a3c"
+  state-climate-heat-color: "#f0a43a"
+  state-cover-open-color: "#9fd3de"
+  success-color: "#7fd1a8"
+  warning-color: "#f0a43a"
+  error-color: "#ff5a3c"
+  info-color: "#9fd3de"
+  switch-checked-color: "#f0a43a"
+  switch-checked-button-color: "#f0a43a"
+  switch-checked-track-color: "rgba(240, 164, 58, 0.5)"
+  slider-color: "#f0a43a"
+  input-fill-color: "rgba(10, 14, 17, 0.6)"
+  code-editor-background-color: "#0a0e11"
+  table-row-background-color: "#111a1f"
+  table-row-alternative-background-color: "#0d1418"
+  # Sections view: fill wide tablets better
+  ha-view-sections-column-max-width: "640px"
+  ha-view-sections-column-gap: "16px"
+  ha-section-grid-row-gap: "10px"
+  ha-section-grid-column-gap: "10px"
+  # Dashboard background: dark with faint contour lines
+  lovelace-background: >-
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='320' viewBox='0 0 420 260' fill='none' stroke='%239fd3de' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M-10 40 C60 10 120 70 190 45 S320 10 430 50'/%3E%3Cpath d='M-10 62 C70 34 130 92 200 68 S330 34 430 74'/%3E%3Cpath d='M-10 86 C80 60 140 116 210 92 S340 60 430 98'/%3E%3Cpath d='M-10 112 C90 88 150 142 220 118 S350 88 430 124'/%3E%3Cpath d='M-10 170 C50 150 110 196 180 176 S300 140 430 180'/%3E%3Cpath d='M-10 196 C60 178 120 222 190 202 S310 168 430 206'/%3E%3Cpath d='M-10 224 C70 206 130 250 200 230 S320 196 430 234'/%3E%3Cellipse cx='320' cy='140' rx='38' ry='16'/%3E%3Cellipse cx='80' cy='140' rx='26' ry='10'/%3E%3C/svg%3E") 0 0 / 520px 320px repeat,
+    radial-gradient(ellipse at 60% -20%, #18282f 0%, #0a0e11 62%) fixed
+  modes:
+    dark: {}
+
+# Same look, ordinary wording (Locked / Armed / Rain …) — handy for guests.
+DS Strand · Plain:
+  # ── DS element palette ──
+  ds-ice: "#9fd3de"
+  ds-ice-dim: "rgba(159, 211, 222, 0.45)"
+  ds-line: "rgba(159, 211, 222, 0.16)"
+  ds-line-strong: "rgba(159, 211, 222, 0.32)"
+  ds-gold: "#f0a43a"
+  ds-gold-soft: "rgba(240, 164, 58, 0.18)"
+  ds-ok: "#7fd1a8"
+  ds-ok-soft: "rgba(127, 209, 168, 0.1)"
+  ds-alert: "#ff5a3c"
+  ds-alert-soft: "rgba(255, 90, 60, 0.12)"
+  ds-bg: "#0a0e11"
+  ds-panel: "rgba(17, 24, 29, 0.9)"
+  ds-sheet: "#111a1f"
+  ds-text: "#dce6e8"
+  ds-muted: "#7d8f95"
+  ds-lingo: plain
+
+  # ── Home Assistant UI ──
+  primary-font-family: '"Strand Sans", "Barlow", Roboto, sans-serif'
+  paper-font-common-base_-_font-family: '"Strand Sans", "Barlow", Roboto, sans-serif'
+  primary-color: "#9fd3de"
+  accent-color: "#f0a43a"
+  dark-primary-color: "#6fb3c2"
+  light-primary-color: "#c9e8ee"
+  primary-text-color: "#dce6e8"
+  secondary-text-color: "#7d8f95"
+  text-primary-color: "#0a0e11"
+  disabled-text-color: "#4b5a60"
+  divider-color: "rgba(159, 211, 222, 0.16)"
+  outline-color: "rgba(159, 211, 222, 0.32)"
+  primary-background-color: "#0a0e11"
+  secondary-background-color: "#111a1f"
+  card-background-color: "#111a1f"
+  ha-card-background: "rgba(17, 24, 29, 0.9)"
+  ha-card-border-radius: "0px"
+  ha-card-border-color: "rgba(159, 211, 222, 0.16)"
+  ha-card-border-width: "1px"
+  ha-card-box-shadow: "none"
+  ha-dialog-border-radius: "0px"
+  mdc-theme-surface: "#111a1f"
+  ha-dialog-surface-background: "#111a1f"
+  app-header-background-color: "#0a0e11"
+  app-header-text-color: "#dce6e8"
+  app-header-border-bottom: "1px solid rgba(159, 211, 222, 0.16)"
+  sidebar-background-color: "#0a0e11"
+  sidebar-text-color: "#7d8f95"
+  sidebar-selected-text-color: "#9fd3de"
+  sidebar-selected-icon-color: "#9fd3de"
+  sidebar-icon-color: "#7d8f95"
+  state-icon-color: "#9fd3de"
+  state-icon-active-color: "#f0a43a"
+  state-active-color: "#f0a43a"
+  state-on-color: "#f0a43a"
+  state-off-color: "#7d8f95"
+  state-light-on-color: "#f0a43a"
+  state-lock-locked-color: "#7fd1a8"
+  state-lock-unlocked-color: "#ff5a3c"
+  state-lock-jammed-color: "#ff5a3c"
+  state-alarm_control_panel-armed_away-color: "#7fd1a8"
+  state-alarm_control_panel-armed_home-color: "#7fd1a8"
+  state-alarm_control_panel-armed_night-color: "#7fd1a8"
+  state-alarm_control_panel-disarmed-color: "#7d8f95"
+  state-alarm_control_panel-triggered-color: "#ff5a3c"
+  state-climate-heat-color: "#f0a43a"
+  state-cover-open-color: "#9fd3de"
+  success-color: "#7fd1a8"
+  warning-color: "#f0a43a"
+  error-color: "#ff5a3c"
+  info-color: "#9fd3de"
+  switch-checked-color: "#f0a43a"
+  switch-checked-button-color: "#f0a43a"
+  switch-checked-track-color: "rgba(240, 164, 58, 0.5)"
+  slider-color: "#f0a43a"
+  input-fill-color: "rgba(10, 14, 17, 0.6)"
+  code-editor-background-color: "#0a0e11"
+  table-row-background-color: "#111a1f"
+  table-row-alternative-background-color: "#0d1418"
+  # Sections view: fill wide tablets better
+  ha-view-sections-column-max-width: "640px"
+  ha-view-sections-column-gap: "16px"
+  ha-section-grid-row-gap: "10px"
+  ha-section-grid-column-gap: "10px"
+  # Dashboard background: dark with faint contour lines
+  lovelace-background: >-
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='320' viewBox='0 0 420 260' fill='none' stroke='%239fd3de' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M-10 40 C60 10 120 70 190 45 S320 10 430 50'/%3E%3Cpath d='M-10 62 C70 34 130 92 200 68 S330 34 430 74'/%3E%3Cpath d='M-10 86 C80 60 140 116 210 92 S340 60 430 98'/%3E%3Cpath d='M-10 112 C90 88 150 142 220 118 S350 88 430 124'/%3E%3Cpath d='M-10 170 C50 150 110 196 180 176 S300 140 430 180'/%3E%3Cpath d='M-10 196 C60 178 120 222 190 202 S310 168 430 206'/%3E%3Cpath d='M-10 224 C70 206 130 250 200 230 S320 196 430 234'/%3E%3Cellipse cx='320' cy='140' rx='38' ry='16'/%3E%3Cellipse cx='80' cy='140' rx='26' ry='10'/%3E%3C/svg%3E") 0 0 / 520px 320px repeat,
+    radial-gradient(ellipse at 60% -20%, #18282f 0%, #0a0e11 62%) fixed
+  modes:
+    dark: {}
+
+# Warm variant: amber lines instead of ice blue, red-orange accents.
+DS Strand · Amber:
+  # ── DS element palette ──
+  ds-ice: "#e0b878"
+  ds-ice-dim: "rgba(224, 184, 120, 0.45)"
+  ds-line: "rgba(224, 184, 120, 0.16)"
+  ds-line-strong: "rgba(224, 184, 120, 0.32)"
+  ds-gold: "#ff7a3c"
+  ds-gold-soft: "rgba(255, 122, 60, 0.18)"
+  ds-ok: "#9fd3a0"
+  ds-ok-soft: "rgba(127, 209, 168, 0.1)"
+  ds-alert: "#ff4b5c"
+  ds-alert-soft: "rgba(255, 90, 60, 0.12)"
+  ds-bg: "#100c09"
+  ds-panel: "rgba(26, 20, 15, 0.9)"
+  ds-sheet: "#1c1510"
+  ds-text: "#ece2d4"
+  ds-muted: "#94877a"
+  ds-lingo: ds
+
+  # ── Home Assistant UI ──
+  primary-font-family: "\"Strand Sans\", \"Barlow\", Roboto, sans-serif"
+  paper-font-common-base_-_font-family: '"Strand Sans", "Barlow", Roboto, sans-serif'
+  primary-color: "#e0b878"
+  accent-color: "#ff7a3c"
+  dark-primary-color: "#6fb3c2"
+  light-primary-color: "#c9e8ee"
+  primary-text-color: "#ece2d4"
+  secondary-text-color: "#94877a"
+  text-primary-color: "#100c09"
+  disabled-text-color: "#4b5a60"
+  divider-color: "rgba(224, 184, 120, 0.16)"
+  outline-color: "rgba(159, 211, 222, 0.32)"
+  primary-background-color: "#100c09"
+  secondary-background-color: "#1c1510"
+  card-background-color: "#1c1510"
+  ha-card-background: "rgba(26, 20, 15, 0.9)"
+  ha-card-border-radius: "0px"
+  ha-card-border-color: "rgba(224, 184, 120, 0.16)"
+  ha-card-border-width: "1px"
+  ha-card-box-shadow: none
+  ha-dialog-border-radius: "0px"
+  mdc-theme-surface: "#1c1510"
+  ha-dialog-surface-background: "#1c1510"
+  app-header-background-color: "#100c09"
+  app-header-text-color: "#dce6e8"
+  app-header-border-bottom: "1px solid rgba(159, 211, 222, 0.16)"
+  sidebar-background-color: "#100c09"
+  sidebar-text-color: "#7d8f95"
+  sidebar-selected-text-color: "#9fd3de"
+  sidebar-selected-icon-color: "#9fd3de"
+  sidebar-icon-color: "#7d8f95"
+  state-icon-color: "#e0b878"
+  state-icon-active-color: "#ff7a3c"
+  state-active-color: "#f0a43a"
+  state-on-color: "#ff7a3c"
+  state-off-color: "#7d8f95"
+  state-light-on-color: "#f0a43a"
+  state-lock-locked-color: "#7fd1a8"
+  state-lock-unlocked-color: "#ff5a3c"
+  state-lock-jammed-color: "#ff5a3c"
+  state-alarm_control_panel-armed_away-color: "#7fd1a8"
+  state-alarm_control_panel-armed_home-color: "#7fd1a8"
+  state-alarm_control_panel-armed_night-color: "#7fd1a8"
+  state-alarm_control_panel-disarmed-color: "#7d8f95"
+  state-alarm_control_panel-triggered-color: "#ff5a3c"
+  state-climate-heat-color: "#f0a43a"
+  state-cover-open-color: "#9fd3de"
+  success-color: "#7fd1a8"
+  warning-color: "#f0a43a"
+  error-color: "#ff5a3c"
+  info-color: "#9fd3de"
+  switch-checked-color: "#ff7a3c"
+  switch-checked-button-color: "#ff7a3c"
+  switch-checked-track-color: "rgba(255, 122, 60, 0.5)"
+  slider-color: "#f0a43a"
+  input-fill-color: "rgba(10, 14, 17, 0.6)"
+  code-editor-background-color: "#0a0e11"
+  table-row-background-color: "#111a1f"
+  table-row-alternative-background-color: "#0d1418"
+  # Sections view: fill wide tablets better
+  ha-view-sections-column-max-width: "640px"
+  ha-view-sections-column-gap: "16px"
+  ha-section-grid-row-gap: "10px"
+  ha-section-grid-column-gap: "10px"
+  # Dashboard background: dark with faint contour lines
+  lovelace-background: >-
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='320' viewBox='0 0 420 260' fill='none' stroke='%23e0b878' stroke-opacity='0.07' stroke-width='1'%3E%3Cpath d='M-10 40 C60 10 120 70 190 45 S320 10 430 50'/%3E%3Cpath d='M-10 62 C70 34 130 92 200 68 S330 34 430 74'/%3E%3Cpath d='M-10 86 C80 60 140 116 210 92 S340 60 430 98'/%3E%3Cpath d='M-10 112 C90 88 150 142 220 118 S350 88 430 124'/%3E%3Cpath d='M-10 170 C50 150 110 196 180 176 S300 140 430 180'/%3E%3Cpath d='M-10 196 C60 178 120 222 190 202 S310 168 430 206'/%3E%3Cpath d='M-10 224 C70 206 130 250 200 230 S320 196 430 234'/%3E%3Cellipse cx='320' cy='140' rx='38' ry='16'/%3E%3Cellipse cx='80' cy='140' rx='26' ry='10'/%3E%3C/svg%3E") 0 0 / 520px 320px repeat,
+    radial-gradient(ellipse at 60% -20%, #2a1d12 0%, #100c09 62%) fixed
+  modes:
+    dark: {}

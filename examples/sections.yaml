@@ -1,0 +1,62 @@
+# A normal sections dashboard. You can also build this entirely in the UI:
+# Edit dashboard → + Add card → search "DS" → pick elements, then set the view's theme to "DS Strand".
+title: Office
+views:
+  - title: Office
+    path: office
+    type: sections
+    theme: DS Strand
+    max_columns: 3
+    sections:
+      - type: grid
+        column_span: 3
+        cards:
+          - type: custom:ds-header
+            title: Office
+            subtitle: Knot 06
+            weather: weather.home
+          - type: custom:ds-timefall
+            weather: weather.home
+      - type: grid
+        cards:
+          - type: custom:ds-climate
+            index: "01"
+            entity: climate.office
+            windows:
+              - { entity: binary_sensor.office_window, name: Window }
+          - type: custom:ds-lights
+            index: "02"
+            all_off: true
+            dimmers:
+              - { entity: light.office_ceiling, name: Ceiling }
+            buttons:
+              - { entity: light.desk, name: Desk }
+              - { entity: switch.monitor_light, name: Monitor, icon: mdi:monitor }
+              - { entity: scene.focus, name: Focus, icon: mdi:head-lightbulb }
+      - type: grid
+        cards:
+          - type: custom:ds-atmosphere
+            index: "03"
+            weather: weather.home
+            temperature: sensor.office_temperature
+            humidity: sensor.office_humidity
+            co2: sensor.office_co2
+          - type: custom:ds-orders
+            index: "04"
+            calendars:
+              - entity: calendar.work
+              - { entity: calendar.family, color: "#f0a43a" }
+      - type: grid
+        cards:
+          - type: custom:ds-camera
+            index: "05"
+            entity: camera.driveway
+            name: Driveway
+          - type: custom:ds-button
+            entity: light.hallway
+            name: Hallway
+          - type: custom:ds-button
+            entity: script.coffee
+            name: Coffee
+            icon: mdi:coffee
+            confirm: Start the coffee machine?
