@@ -172,6 +172,23 @@ Each card follows the theme's `ds-lingo` value (`ds` or `plain`). You can overri
 | Calendar | Orders |
 | Pollen | Airborne |
 
+## Camera feed is choppy?
+
+Look at the chip in the top-left of the camera feed. It says what is playing:
+
+| Chip | Meaning |
+|---|---|
+| `· WebRTC` / `· HLS` | Real video from Home Assistant's player. Smooth (HLS runs a few seconds behind). |
+| `· MJPEG` | Home Assistant has no video stream for this camera, so it sends a stream built from snapshots. Usually choppy. |
+| `· No stream` | The camera entity offers snapshots only. |
+
+For the last two, the fix is on the camera side:
+
+- **UniFi Protect:** enable **RTSPS** for the channel your card uses (Protect → camera → Settings → Advanced → RTSP → tick *Medium* or *High*). Then reload the UniFi Protect integration (Settings → Devices & services → UniFi Protect → ⋮ → Reload). Home Assistant also lists cameras without RTSPS under Settings → Repairs. Alternatively point the card at the channel that already has RTSPS on (often `…_high_resolution_channel`).
+- **Other cameras:** the integration needs to provide a stream URL (RTSP). Check its docs.
+
+You can also check it under Developer tools → States: a camera with `supported_features` 2 or 3 supports streaming.
+
 ## Customising colours
 
 Every colour is a theme variable, so you can make your own variant by copying a theme block and changing:

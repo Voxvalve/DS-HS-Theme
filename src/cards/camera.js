@@ -109,12 +109,35 @@ class DsCamera extends DsCard {
     this.every(function () {
       var d = new Date(), ts = self.$("ts");
       if (ts) ts.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+      if (self._player) self._showKind();
     }, 1000);
   }
   stop() {
     if (this._feed) this._feed.stop();
     this._dropPlayer();
     document.removeEventListener("visibilitychange", this._vis);
+  }
+
+  // What is actually playing: "webrtc", "hls", "mjpeg" or "nostream" (camera offers snapshots only).
+  _streamKind(st) {
+    if (!st || !((st.attributes.supported_features || 0) & 2)) return "nostream";
+    var r = this._player && this._player.shadowRoot;
+    if (!r) return "";
+    if (r.querySelector("ha-web-rtc-player:not(.hidden)")) return "webrtc";
+    if (r.querySelector("ha-hls-player:not(.hidden)")) return "hls";
+    if (r.querySelector("img")) return "mjpeg";
+    return "";
+  }
+  _showKind() {
+    var st = this.st(this._config.entity), k = this._streamKind(st);
+    if (!k || k === this._kind) return;
+    this._kind = k;
+    var label = { webrtc: "WebRTC", hls: "HLS", mjpeg: "MJPEG", nostream: this.t("no_stream") }[k];
+    this.$("mode").textContent = this.t("feed") + " · " + label;
+    if (k === "nostream") this.setMeta(this.t("no_stream_hint"), "bad");
+    else if (k === "mjpeg") this.setMeta(this.t("mjpeg_hint"), "bad");
+    else this.setMeta(this.t("feed") + " · " + label);
+    try { console.info("DS-HS Theme · " + this._config.entity + " plays as " + k + (k === "nostream" ? " (the camera entity has no stream support, so video is built from snapshots)" : "")); } catch (e) {}
   }
 
   _dropPlayer() {
@@ -151,8 +174,10 @@ class DsCamera extends DsCard {
       self.$("feed").insertBefore(p, self.$("feed").querySelector(".grade"));
       self.$("feed").classList.add("live");
       self._feed.stop();
+      self._kind = null;
       self.$("mode").textContent = self.t("feed");
       self.setMeta(self.t("feed"));
+      self._showKind();
     });
   }
 

@@ -6,6 +6,11 @@ Home Assistant shows the notes in **Settings → Updates** (via HACS).
 Notes marked **Themes changed** mean `themes/ds-strand.yaml` was updated too. Copy it to
 `config/themes/` again and run `frontend.reload_themes`.
 
+## 1.1.3
+
+- The camera card now shows what it is really playing in the feed chip: **WebRTC** or **HLS** (smooth), **MJPEG** (snapshot-based, can be choppy) or **No stream** (the camera entity offers snapshots only). The panel heading warns in red for the last two, and the browser console logs the same.
+- Choppy video with UniFi Protect almost always means RTSPS is off for that camera channel. See *Camera feed is choppy* in the README.
+
 ## 1.1.2
 
 - **Smooth camera video.** `ds-camera` live mode now uses Home Assistant's own player (WebRTC via go2rtc, otherwise HLS) instead of the MJPEG proxy, which Home Assistant builds from snapshots at about 2 frames per second for cameras like UniFi Protect.
