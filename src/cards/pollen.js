@@ -41,6 +41,8 @@ class DsPollen extends DsCard {
     .pi.l2 .bar i:nth-child(-n+2) { background: var(--gold); } .pi.l2 .k ha-icon { color: var(--gold); }
     .pi.l3 .bar i { background: var(--alert); } .pi.l3 .k ha-icon, .pi.l3 .v { color: var(--alert); }
     .pi.l0 { opacity: 0.55; }
+    .dense .pi { padding: 9px 7px 10px; }
+    .dense .pi .k { gap: 4px; font-size: 13px; letter-spacing: 0.6px; }
     .fc { margin-top: 10px; font-size: 13px; opacity: 0.85; display: flex; gap: 8px; align-items: flex-start; }
     .fc ha-icon { --mdc-icon-size: 16px; color: var(--ice); flex: none; margin-top: 1px; }
     `;
@@ -49,7 +51,7 @@ class DsPollen extends DsCard {
     var c = this._config, self = this;
     if (!(c.items || []).length && !c.forecast) return '<div class="empty">Add pollen sensors in the editor</div>';
     return (
-      '<div class="pol" style="grid-template-columns:repeat(' + Math.max(1, +c.columns || 3) + ',minmax(0,1fr))">' +
+      '<div class="pol' + ((+c.columns || 3) >= 3 ? " dense" : "") + '" style="grid-template-columns:repeat(' + Math.max(1, +c.columns || 3) + ',minmax(0,1fr))">' +
       (c.items || []).map(function (p, i) {
         return '<div class="pi" id="p' + i + '"><div class="k"><ha-icon icon="' + esc(p.icon || "mdi:flower-pollen") + '"></ha-icon>' + esc(p.name || self.name(p.entity)) + '</div><div class="v" id="pv' + i + '">--</div><div class="bar"><i></i><i></i><i></i></div></div>';
       }).join("") + "</div>" +

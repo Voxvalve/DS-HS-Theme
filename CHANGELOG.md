@@ -6,6 +6,10 @@ Home Assistant shows the notes in **Settings → Updates** (via HACS).
 Notes marked **Themes changed** mean `themes/ds-strand.yaml` was updated too. Copy it to
 `config/themes/` again and run `frontend.reload_themes`.
 
+## 1.1.5
+
+- Pollen tiles fit longer names (like *Alternaria*) when there are three or more per row on a phone.
+
 ## 1.1.4
 
 - `ds-header` can show the indoor temperature and humidity next to the weather (`temperature:` and `humidity:`). Tap it for the sensor's history. It's hidden on narrow phone layouts.
