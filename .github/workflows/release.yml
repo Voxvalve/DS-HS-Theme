@@ -1,27 +1,75 @@
 name: Release
 
+# Bump "version" in package.json, add a section to CHANGELOG.md and push to main.
+# This workflow then tags vX.Y.Z and publishes a GitHub release with the built files.
+# HACS picks the release up and Home Assistant shows it under Settings → Updates.
+
 on:
-  release:
-    types: [published]
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
-  attach:
+  release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Read version
+        id: v
+        run: |
+          V=$(node -p "require('./package.json').version")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          if git rev-parse "v$V" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "v$V is already released, nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.v.outputs.exists == 'false'
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - name: Build with the release version
+
+      - name: Build
+        if: steps.v.outputs.exists == 'false'
         run: |
-          npm version --no-git-tag-version --allow-same-version "${GITHUB_REF_NAME#v}"
+          npm ci
           npm run build
-      - name: Attach to release
+          node scripts/options.mjs > /dev/null
+
+      - name: Release notes from CHANGELOG.md
+        if: steps.v.outputs.exists == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          awk -v v="$V" '
+            $0 ~ "^## " { if (p) exit; if ($2 == v) { p = 1; next } }
+            p { print }
+          ' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then echo "Version $V" > notes.md; fi
+          {
+            echo ""
+            echo "---"
+            echo "**Update:** Settings → Updates → DS-HS Theme → Install, then reload the browser (or clear the Fully Kiosk cache)."
+          } >> notes.md
+          cat notes.md
+
+      - name: Publish release
+        if: steps.v.outputs.exists == 'false'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "$GITHUB_REF_NAME" dist/ds-hs-theme.js themes/ds-strand.yaml --clobber
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          gh release create "v$V" dist/ds-hs-theme.js themes/ds-strand.yaml \
+            --target "$GITHUB_SHA" --title "v$V" --notes-file notes.md

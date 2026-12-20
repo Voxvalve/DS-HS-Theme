@@ -46,13 +46,17 @@ Themes (in `themes/ds-strand.yaml`):
 
 ### 1. The cards (HACS)
 
-1. HACS → ⋮ → **Custom repositories** → add `https://github.com/Voxvalve/DS-HS-Theme`, type **Dashboard**.
-2. Find **DS-HS Theme** in HACS and download it. HACS adds the resource for you.
+[![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Voxvalve&repository=DS-HS-Theme&category=plugin)
+
+1. Click the button above, or go to HACS → ⋮ → **Custom repositories** → add `https://github.com/Voxvalve/DS-HS-Theme` with type **Dashboard**.
+2. Open **DS-HS Theme** in HACS → **Download**. HACS adds the dashboard resource for you.
 3. Reload the browser (on tablets: clear the Fully Kiosk cache or restart the app).
 
-<details><summary>Manual install</summary>
+> **Installed the file by hand before?** Remove your `/local/ds-hs-theme.js` entry under Settings → Dashboards → ⋮ → Resources, delete `config/www/ds-hs-theme.js`, then install through HACS as above. Otherwise you'd load two copies, and only the HACS one gets updates.
 
-1. Copy `dist/ds-hs-theme.js` to `config/www/ds-hs-theme.js`.
+<details><summary>Manual install (no automatic updates)</summary>
+
+1. Download `ds-hs-theme.js` from the [latest release](https://github.com/Voxvalve/DS-HS-Theme/releases/latest) and copy it to `config/www/ds-hs-theme.js`.
 2. Settings → Dashboards → ⋮ → **Resources** → add `/local/ds-hs-theme.js?v=1` as a **JavaScript module**.
 3. When you update the file, bump `?v=1` to `?v=2` so browsers fetch the new version.
 </details>
@@ -69,6 +73,20 @@ Themes (in `themes/ds-strand.yaml`):
 4. Pick the theme per dashboard view (Edit view → *Theme*) or for your whole profile.
 
 The fonts are bundled inside the card file, so it works offline and on old tablets.
+
+## Updates
+
+Installed through HACS, new versions show up like any other update:
+
+1. **Settings** gets an update badge, and **Settings → Updates** lists **DS-HS Theme** with the version and what's new.
+2. Press **Install**. HACS replaces the file and refreshes the dashboard resource, so there's no `?v=` to bump.
+3. Reload the browser on each device (Fully Kiosk: clear cache or restart the app) to pick up the new version.
+
+HACS checks GitHub for new versions on its own schedule. To check right away: HACS → ⋮ → **Update information**.
+
+To get a phone notification as well, add an automation on the update entity HACS created (usually `update.ds_hs_theme_update`), triggered when its state changes to `on`.
+
+When a release says **Themes changed**, copy `themes/ds-strand.yaml` to `config/themes/` again and run `frontend.reload_themes`. HACS only updates the card file. The full history is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Make a new dashboard
 
@@ -169,6 +187,8 @@ npm run watch      # rebuild on change
 ```
 
 Cards are plain web components (no framework) in `src/cards/`; shared code (menus, actions, tiles, editors) is in `src/core/`, and the dashboard generator is `src/strategy.js`. Commit the rebuilt `dist/ds-hs-theme.js` with your changes; CI checks that it's up to date. After changing a card's options, run `python3 scripts/gen-cards-md.py` to refresh `docs/cards.md`.
+
+To release: bump `version` in `package.json`, add a `## x.y.z` section to `CHANGELOG.md`, rebuild, and push to `main`. The Release workflow tags `vx.y.z` and publishes the GitHub release that HACS turns into an update in Home Assistant.
 
 ## Disclaimer
 
