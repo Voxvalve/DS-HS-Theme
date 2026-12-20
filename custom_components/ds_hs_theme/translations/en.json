@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "DS-HS Theme",
+        "description": "This loads the DS cards on every dashboard and adds the DS Strand themes (DS Strand, DS Strand · Plain, DS Strand · Amber).\n\nAfter adding it, reload the browser on each device (on Fully Kiosk: clear the cache)."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "DS-HS Theme is already set up."
+    }
+  }
+}

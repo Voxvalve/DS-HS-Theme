@@ -3,8 +3,17 @@
 Each version here becomes a GitHub release automatically when `package.json` is bumped.
 Home Assistant shows the notes in **Settings → Updates** (via HACS).
 
-Notes marked **Themes changed** mean `themes/ds-strand.yaml` was updated too. Copy it to
-`config/themes/` again and run `frontend.reload_themes`.
+From 2.0.0 the cards and themes install and update together, so there's nothing to copy by hand.
+
+## 2.0.0
+
+**One Marketplace entry for everything.** DS-HS Theme is now a Home Assistant integration:
+
+- The cards load on every dashboard by themselves. No dashboard resource is needed.
+- The DS Strand, DS Strand · Plain and DS Strand · Amber themes are installed and kept up to date automatically, in `config/themes/ds_hs_theme/`. They also work without a themes folder in `configuration.yaml`. This clears Spook's "uses themes that are gone" repairs.
+- Updates need a Home Assistant restart, like any integration.
+
+**Moving from 1.x (installed as "Dashboard"), once:** remove DS-HS Theme in HACS (and its *Dashboard* custom-repository entry), add `https://github.com/Voxvalve/DS-HS-Theme` again as type **Integration**, download, restart, then add **DS-HS Theme** under Settings → Devices & services. Your dashboards don't need any changes.
 
 ## 1.1.5
 

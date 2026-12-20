@@ -1,4 +1,4 @@
-name: HACS validation
+name: Validate
 
 on:
   push:
@@ -8,11 +8,17 @@ on:
 
 jobs:
   hacs:
-    # The HACS validator can only check public repositories.
-    if: ${{ !github.event.repository.private }}
+    name: HACS
     runs-on: ubuntu-latest
     steps:
       - uses: hacs/action@main
         with:
-          category: plugin
+          category: integration
           ignore: brands description topics
+
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: home-assistant/actions/hassfest@master

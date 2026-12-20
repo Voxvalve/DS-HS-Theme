@@ -16,11 +16,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Check dist/ is up to date
+      - name: Check dist/ and the integration are up to date
         run: |
-          if ! git diff --quiet -- dist/; then
-            echo "::error::dist/ds-hs-theme.js is out of date. Run 'npm run build' and commit the result."
+          if ! git diff --quiet -- dist/ custom_components/; then
+            git diff --stat -- dist/ custom_components/
+            echo "::error::Built files are out of date. Run 'npm run build' and commit the result."
             exit 1
           fi
+      - name: Integration version matches package.json
+        run: |
+          test "$(node -p "require('./package.json').version")" = "$(node -p "require('./custom_components/ds_hs_theme/manifest.json').version")"
       - name: Check the bundle loads and registers every card
         run: node scripts/options.mjs > /dev/null
