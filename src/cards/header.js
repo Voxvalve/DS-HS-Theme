@@ -16,6 +16,10 @@ class DsHeader extends DsCard {
         { name: "subtitle", selector: { text: {} } },
         { name: "weather", selector: { entity: { domain: "weather" } } },
         { type: "grid", name: "", schema: [
+          { name: "temperature", selector: { entity: { domain: "sensor", device_class: "temperature" } } },
+          { name: "humidity", selector: { entity: { domain: "sensor", device_class: "humidity" } } },
+        ] },
+        { type: "grid", name: "", schema: [
           { name: "show_clock", selector: { boolean: {} } },
           { name: "show_seconds", selector: { boolean: {} } },
           { name: "show_date", selector: { boolean: {} } },
@@ -34,6 +38,8 @@ class DsHeader extends DsCard {
       ],
       computeLabel: labeler({
         subtitle: "Subtitle (e.g. Knot 01)",
+        temperature: "Inside temperature (optional)",
+        humidity: "Inside humidity (optional)",
         status_text: "Fixed status text (optional)",
         lock: "Watch lock for status",
         alarm: "Watch alarm for status",
@@ -76,6 +82,10 @@ class DsHeader extends DsCard {
     .wx .t small { font-size: 16px; color: var(--mut); }
     .wx .lbl { margin-top: 5px; text-align: right; }
     .wx.tf .lbl { color: var(--gold); animation: blink 2.4s infinite; }
+    .wx.in { margin-left: 34px; }
+    .wx.in ha-icon { --mdc-icon-size: 28px; color: var(--mut); }
+    .wx.in .t, .wx.in .lbl { text-align: left; }
+    .hd.compact .wx.in { display: none; }
     .hd.compact .clock { display: none; }
     .hd.compact { justify-content: space-between; }
     .hd.compact .bt { font-size: 32px; letter-spacing: 5px; }
@@ -101,6 +111,7 @@ class DsHeader extends DsCard {
       '<div class="net"><span class="bars" id="bars"><i></i><i></i><i></i><i></i></span><span class="lbl" id="net"></span></div></div>' +
       (c.show_clock !== false ? '<div class="clock"><div class="time" id="time"></div>' + (c.show_date !== false ? '<div><div class="dow" id="dow"></div><div class="date" id="date"></div></div>' : "") + "</div>" : "") +
       (c.weather ? '<div class="wx" id="wx"><div><div class="t" id="wt">--</div><div class="lbl" id="wl"></div></div><ha-icon id="wi" icon="mdi:weather-cloudy"></ha-icon></div>' : "") +
+      (c.temperature ? '<div class="wx in" id="ins"><ha-icon icon="mdi:home-thermometer-outline"></ha-icon><div><div class="t" id="it">--</div><div class="lbl" id="il"></div></div></div>' : "") +
       "</div>"
     );
   }
@@ -117,6 +128,8 @@ class DsHeader extends DsCard {
     }
     var wx = this.$("wx");
     if (wx) this.press(wx, { tap: function () { self.moreInfo(c.weather); } });
+    var ins = this.$("ins");
+    if (ins) this.press(ins, { tap: function () { self.moreInfo(c.temperature); } });
   }
 
   start() {
@@ -147,6 +160,11 @@ class DsHeader extends DsCard {
 
   update() {
     var c = this._config, self = this;
+    if (c.temperature) {
+      var it = this.st(c.temperature), ih = this.st(c.humidity);
+      this.$("it").innerHTML = bad(it) ? "--" : num(it.state) + "<small>°</small>";
+      this.$("il").textContent = this.t("inside") + (ih && !bad(ih) ? " · " + Math.round(+ih.state) + "% RH" : "");
+    }
     // network status
     var notes = [];
     var l = this.st(c.lock);

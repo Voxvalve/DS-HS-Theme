@@ -25,6 +25,8 @@ Title, knot number, network status, clock and weather with Timefall warning.
 | `title` | text | Big name on the left, e.g. *Safehouse*. |
 | `subtitle` | text | Subtitle (e.g. Knot 01) |
 | `weather` | entity (weather) | Weather |
+| `temperature` | entity (sensor) | Inside temperature (optional) |
+| `humidity` | entity (sensor) | Inside humidity (optional) |
 | `show_clock` | boolean | Show clock Default: `true`. |
 | `show_seconds` | boolean | Show seconds Default: `false`. |
 | `show_date` | boolean | Show date Default: `true`. |
